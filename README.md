@@ -85,12 +85,6 @@ LightRenderer：与 App 内预览完全相同的绘制代码
 - 背屏中心进程未运行时，广播无法送达（该进程通常常驻）。
 - 竖屏/旋转场景未适配，背屏固定按 976×596 横向布局。
 
-## 后续计划
-
-- **Shizuku 后端**：没有 LSPosed 时，用 Shizuku 接管背屏（在 display 1 启动 Activity + shell 侧唤醒/常亮），入口暂时隐藏。
-- 主屏/背屏同亮策略研究。
-- 更多灯形与多色自定义。
-
 ## 许可证
 
 本项目以 **GPL-3.0** 发布，见 [LICENSE](LICENSE)。第三方组件、参考项目与各自许可证见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。
