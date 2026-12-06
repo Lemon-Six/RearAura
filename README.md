@@ -15,6 +15,16 @@
 - 底栏：普通 / 悬浮两种样式可切换
 - 底部导航：首页 / 灯效 / 设置
 
+## 预览
+
+| 首页 | 灯效 | 设置 |
+| :---: | :---: | :---: |
+| ![首页](docs/screenshots/home.png) | ![灯效](docs/screenshots/effect.png) | ![设置](docs/screenshots/settings.png) |
+
+背屏实际点亮效果（显示为测试灯效，背景是设备当前壁纸）：
+
+![背屏灯效](docs/screenshots/rear.jpg)
+
 ## 技术链路
 
 ```
