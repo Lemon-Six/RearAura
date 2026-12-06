@@ -22,12 +22,9 @@
 | ![首页](docs/screenshots/home.png) | ![灯效](docs/screenshots/effect.png) | ![设置](docs/screenshots/settings.png) |
 
 <p align="center">
-  <img src="docs/screenshots/rear-shell.jpg" width="45%" alt="背屏带壳截屏">
-  <img src="docs/screenshots/rear-preview.gif" width="45%" alt="背屏呼吸灯动画">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/rear-preview-depth.gif" width="45%" alt="深渊镜带壳动画">
+  <img src="docs/screenshots/rear-shell.jpg" width="32%" alt="背屏带壳截屏">
+  <img src="docs/screenshots/rear-preview.gif" width="32%" alt="背屏呼吸灯动画">
+  <img src="docs/screenshots/rear-preview-depth.gif" width="32%" alt="深渊镜带壳动画">
 </p>
 
 ## 技术链路
