@@ -11,6 +11,8 @@ data class RemoteConfig(
     val enabled: Boolean = true,
     val duration: Float = 8f,
     val whitelist: Set<String> = emptySet(),
+    /** 「调试日志」开关：随配置下发，Hook 侧据此决定是否记录逐条明细。 */
+    val debug: Boolean = false,
     val params: LightParams = LightParams(),
 )
 
@@ -22,6 +24,7 @@ object ConfigCodec {
         o.put("enabled", config.enabled)
         o.put("duration", config.duration.clean())
         o.put("whitelist", JSONArray(config.whitelist.toList()))
+        o.put("debug", config.debug)
         val p = config.params
         val jp = JSONObject()
         jp.put("shape", p.shape.name)
@@ -77,6 +80,7 @@ object ConfigCodec {
                         }
                     }
                 } ?: emptySet(),
+                debug = o.optBoolean("debug", false),
                 params = LightParams(
                     shape = LightShapes.parse(rawShape),
                     colorMode = enumOf(p.optString("colorMode"), ColorMode.RAINBOW),
@@ -302,6 +306,7 @@ object Prefs {
             enabled = prefs.getBoolean(K_ENABLED, true),
             duration = prefs.getFloat(K_DURATION, 8f).coerceIn(1f, 120f),
             whitelist = prefs.getStringSet(K_WHITELIST, emptySet())?.toSet() ?: emptySet(),
+            debug = prefs.getBoolean(K_DEBUG_LOG, false),
             params = LightParams(
                 shape = shapeOf(prefs),
                 colorMode = enumOr(prefs.getString(K_COLOR_MODE, null), defaults.colorMode),

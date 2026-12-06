@@ -50,6 +50,7 @@ object SubScreenFeed {
         }.getOrNull()
         if (json != null) {
             cached = ConfigCodec.decode(json)
+            cached?.let { Logx.setDebug(it.debug) }
         }
         Logx.i("feed attached (cached config=${cached != null})")
     }
@@ -59,6 +60,7 @@ object SubScreenFeed {
         if (json.isNullOrBlank()) return
         val cfg = ConfigCodec.decode(json) ?: return
         cached = cfg
+        Logx.setDebug(cfg.debug)
         val ctx = app ?: return
         runCatching {
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -123,9 +125,10 @@ object SubScreenFeed {
      */
     fun onPosted(name: String, notifId: Int, source: String) {
         val cfg = cached ?: return
+        Logx.setDebug(cfg.debug)
         if (!cfg.enabled) return
         if (!PACKAGE_PATTERN.matches(name)) return
-        Logx.i("feed post: $name (id=$notifId, via=$source)")
+        Logx.d("feed post: $name (id=$notifId, via=$source)")
         if (cfg.whitelist.isNotEmpty()) {
             if (name !in cfg.whitelist) return
         } else {
@@ -134,7 +137,7 @@ object SubScreenFeed {
         }
         // 通话 / 响铃期间不亮：通话通知会反复到达，点亮会唤醒正面屏。
         if (CallGate.isInCall(app)) {
-            Logx.i("skip (in call): $name")
+            Logx.d("skip (in call): $name")
             return
         }
         if (!TriggerGate.accept(name)) return
@@ -149,6 +152,7 @@ object SubScreenFeed {
             runCatching {
                 val cfg = TriggerProtocol.queryConfig(ctx) ?: return@runCatching
                 cached = cfg
+                Logx.setDebug(cfg.debug)
                 val json = ConfigCodec.encode(cfg).toString()
                 ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                     .putString(KEY_CONFIG, json).apply()

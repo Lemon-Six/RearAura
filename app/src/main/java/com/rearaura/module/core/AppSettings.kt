@@ -71,6 +71,7 @@ object AppSettings {
             )
         }.getOrDefault(BottomBarStyle.NORMAL)
         debugLog = p.getBoolean(Prefs.K_DEBUG_LOG, false)
+        Logx.setDebug(debugLog)
         lastTriggerAt = p.getLong(Prefs.K_LAST_TRIGGER, 0L)
         lastTriggerPkg = p.getString(Prefs.K_LAST_PKG, "") ?: ""
     }
@@ -97,6 +98,7 @@ object AppSettings {
 
     fun updateDebugLog(enabled: Boolean) {
         debugLog = enabled
+        Logx.setDebug(enabled)
         prefs?.edit()?.putBoolean(Prefs.K_DEBUG_LOG, enabled)?.apply()
     }
 

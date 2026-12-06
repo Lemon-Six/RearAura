@@ -100,6 +100,7 @@ class LightConfig private constructor(private val prefs: SharedPreferences) {
         enabled = enabled,
         duration = duration,
         whitelist = whitelist,
+        debug = prefs.getBoolean(Prefs.K_DEBUG_LOG, false),
         params = snapshot(),
     )
 

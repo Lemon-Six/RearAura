@@ -33,6 +33,15 @@
             </intent-filter>
         </service>
 
+        <!-- Hook 进程 → App 的日志转发：显式组件广播，汇总到同一份诊断日志。 -->
+        <receiver
+            android:name=".core.LogRelayReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.rearaura.module.action.LOG" />
+            </intent-filter>
+        </receiver>
+
         <!-- App → Hook 的只读配置通道；Hook 在触发时按需查询，不做轮询。 -->
         <provider
             android:name=".core.ConfigProvider"

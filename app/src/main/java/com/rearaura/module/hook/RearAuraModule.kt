@@ -13,6 +13,7 @@ import android.os.Looper
 import android.os.Parcel
 import com.rearaura.module.BuildConfig
 import com.rearaura.module.core.BackscreenGeometry
+import com.rearaura.module.core.LogRelay
 import com.rearaura.module.core.Logx
 import com.rearaura.module.core.TriggerProtocol
 import io.github.libxposed.api.XposedInterface.ExceptionMode
@@ -90,6 +91,8 @@ class RearAuraModule : XposedModule() {
 
     private fun attachApp(app: Application) {
         if (!attached.compareAndSet(false, true)) return
+        // 先接上日志转发，后续安装/触发日志都会汇总到模块 App。
+        LogRelay.install(app, "subscreen")
         BackscreenGeometry.init(app)
         SubScreenFeed.attach(app)
         registerTriggerReceiver(app)
@@ -170,6 +173,7 @@ class RearAuraModule : XposedModule() {
                 Logx.w("config unavailable, skip $pkg")
                 return
             }
+        Logx.setDebug(config.debug)
         if (!config.enabled) {
             Logx.i("module disabled, skip $pkg")
             return
@@ -345,6 +349,13 @@ class RearAuraModule : XposedModule() {
     @Volatile
     private var systemUiApp: Application? = null
 
+    private val systemUiRelay = AtomicBoolean(false)
+
+    private fun noteSystemUiApp(app: Application) {
+        systemUiApp = app
+        if (systemUiRelay.compareAndSet(false, true)) LogRelay.install(app, "systemui")
+    }
+
     private val systemuiHits = java.util.concurrent.atomic.AtomicInteger()
 
     /**
@@ -379,14 +390,15 @@ class RearAuraModule : XposedModule() {
                 .setExceptionMode(ExceptionMode.PROTECTIVE)
                 .intercept { chain ->
                     val result = chain.proceed()
-                    (chain.getThisObject() as? Application)?.let { systemUiApp = it }
+                    (chain.getThisObject() as? Application)?.let { noteSystemUiApp(it) }
                     result
                 }
             Handler(Looper.getMainLooper()).postDelayed({
                 if (systemUiApp == null) {
                     runCatching {
                         val at = Class.forName("android.app.ActivityThread")
-                        systemUiApp = at.getMethod("currentApplication").invoke(null) as? Application
+                        (at.getMethod("currentApplication").invoke(null) as? Application)
+                            ?.let { noteSystemUiApp(it) }
                     }
                 }
             }, 1_500L)
@@ -421,17 +433,17 @@ class RearAuraModule : XposedModule() {
                                 val sbn = chain.getArg(0) as? android.service.notification.StatusBarNotification
                                 val ctx = systemUiApp
                                     ?: (chain.getThisObject() as? Context)?.applicationContext
-                                        ?.also { systemUiApp = it as? Application }
+                                        ?.also { noteSystemUiApp(it as Application) }
                                 val p = sbn?.packageName
                                 val n = systemuiHits.incrementAndGet()
-                                if (n <= 10) Logx.i("wrapper notif #$n: pkg=$p ctx=${ctx != null}")
+                                if (n <= 10) Logx.d("wrapper notif #$n: pkg=$p ctx=${ctx != null}")
                                 if (p != null && ctx != null && p != ctx.packageName &&
                                     !isSilentNotification(sbn) &&
                                     !isCallNotification(sbn) &&
                                     !com.rearaura.module.core.CallGate.isInCall(ctx)
                                 ) {
                                     TriggerProtocol.sendFeed(ctx, p, sbn.id)
-                                    if (n <= 10) Logx.i("wrapper feed sent: $p id=${sbn.id}")
+                                    if (n <= 10) Logx.d("wrapper feed sent: $p id=${sbn.id}")
                                 }
                             }.onFailure { Logx.w("wrapper feed failed: ${it.message}") }
                             chain.proceed()
@@ -462,17 +474,17 @@ class RearAuraModule : XposedModule() {
                                 // 监听器本身是 Service（Context），拿不到 Application 时直接用它。
                                 val ctx = systemUiApp
                                     ?: (chain.getThisObject() as? Context)?.applicationContext
-                                        ?.also { systemUiApp = it as? Application }
+                                        ?.also { noteSystemUiApp(it as Application) }
                                 val p = sbn?.packageName
                                 val n = systemuiHits.incrementAndGet()
-                                if (n <= 10) Logx.i("systemui notif #$n: pkg=$p ctx=${ctx != null}")
+                                if (n <= 10) Logx.d("systemui notif #$n: pkg=$p ctx=${ctx != null}")
                                 if (p != null && ctx != null && p != ctx.packageName &&
                                     !isSilentNotification(sbn) &&
                                     !isCallNotification(sbn) &&
                                     !com.rearaura.module.core.CallGate.isInCall(ctx)
                                 ) {
                                     TriggerProtocol.sendFeed(ctx, p, sbn.id)
-                                    if (n <= 10) Logx.i("systemui feed sent: $p id=${sbn.id}")
+                                    if (n <= 10) Logx.d("systemui feed sent: $p id=${sbn.id}")
                                 }
                             }.onFailure { Logx.w("systemui feed failed: ${it.message}") }
                             chain.proceed()

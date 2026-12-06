@@ -265,9 +265,13 @@ fun SettingsScreen(modifier: Modifier = Modifier, bottomInset: Dp = 0.dp) {
         CardBlock {
             SwitchPreference(
                 checked = AppSettings.debugLog,
-                onCheckedChange = { AppSettings.updateDebugLog(it) },
+                onCheckedChange = {
+                    AppSettings.updateDebugLog(it)
+                    // 立即同步给背屏进程，Hook 侧不必等到下次触发才切换明细级别。
+                    TriggerProtocol.syncConfig(context)
+                },
                 title = "调试日志",
-                summary = "记录 Hook 安装与触发过程",
+                summary = "记录 Hook 安装、触发全过程与逐条通知明细",
             )
             ArrowPreference(
                 title = "复制诊断信息",

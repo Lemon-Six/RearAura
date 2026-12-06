@@ -37,28 +37,22 @@ class NotificationTrigger : NotificationListenerService() {
         runCatching { requestRebind(android.content.ComponentName(this, NotificationTrigger::class.java)) }
     }
 
-    /** 诊断日志只在设置页打开「调试日志」时输出，避免刷屏。 */
-    private fun debugEnabled(): Boolean =
-        runCatching { Prefs.open(this).getBoolean(Prefs.K_DEBUG_LOG, false) }.getOrDefault(false)
-
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         val n = sbn?.notification ?: return
-        if (debugEnabled()) {
-            Logx.i(
-                "notif seen: ${sbn.packageName} ongoing=${sbn.isOngoing} " +
-                    "grp=${n.flags and Notification.FLAG_GROUP_SUMMARY != 0}",
-            )
-        }
+        Logx.d(
+            "notif seen: ${sbn.packageName} ongoing=${sbn.isOngoing} " +
+                "grp=${n.flags and Notification.FLAG_GROUP_SUMMARY != 0}",
+        )
         if (sbn.isOngoing) return
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         // 通话相关通知（来电 / 通话中状态更新）不亮背屏：通话本身有系统 UI，
         // 且亮背屏会连带唤醒正面屏。
         if (n.category == Notification.CATEGORY_CALL || n.fullScreenIntent != null) {
-            if (debugEnabled()) Logx.i("skip (call notification): ${sbn.packageName}")
+            Logx.d("skip (call notification): ${sbn.packageName}")
             return
         }
         if (CallGate.isInCall(this)) {
-            if (debugEnabled()) Logx.i("skip (in call): ${sbn.packageName}")
+            Logx.d("skip (in call): ${sbn.packageName}")
             return
         }
 
