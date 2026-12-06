@@ -46,7 +46,7 @@ LightRenderer：与 App 内预览完全相同的绘制代码
 
 产物：`app/build/outputs/apk/debug/app-debug.apk`
 
-依赖组合：AGP 9.1.0 / Kotlin 2.4.20 / libxposed API 102 / Miuix 0.9.4（ui + preference）/ DexKit 2.3.1（混淆类定位）。
+依赖组合：AGP 9.1.0 / Kotlin 2.4.20 / Xposed API 102 / Compose；完整依赖与版本见 `app/build.gradle.kts`。
 
 ## 安装与激活
 
@@ -81,7 +81,7 @@ LightRenderer：与 App 内预览完全相同的绘制代码
 - 当前只对 **popsicle（小米 17 Pro / 17 Pro Max）** 做了几何标定，其它机型靠 cutout 推导。
 - 主屏亮着时，MIUI 的“背屏保护”策略可能压住背屏点亮。模块已经做 WAKEUP 注入重试 + 背屏专属 WakeLock；若个别系统版本仍不亮，需要结合 `RearAura` 日志继续定位。
 - Hook 依赖 `com.xiaomi.subscreencenter.SubScreenLauncher` 与 `SubScreenCenterApp` 两个类名。系统大版本升级后若结构变化，需要重新核对（当前验证版本 HyperOS 4.0.6.0.XPBCNXM）。
-- 唯一随版本漂移的混淆类（通知 Runnable，当前 `k2.l`）由 `HookTargets` 定位：先用已知名 + 构造签名校验，失效时用 DexKit 按 `<init>(?, int, String, String, Bundle)` 在宿主 dex 里查；debug 构建会在进程启动时打一条 `dexkit probe` 自检日志。
+- 唯一随版本漂移的混淆类（通知 Runnable，当前 `k2.l`）由 `HookTargets` 定位：先用已知名 + 构造签名校验，失效时按 `<init>(?, int, String, String, Bundle)` 在宿主 dex 里扫描；debug 构建会在进程启动时打一条自检日志。
 - 背屏中心进程未运行时，广播无法送达（该进程通常常驻）。
 - 竖屏/旋转场景未适配，背屏固定按 976×596 横向布局。
 
