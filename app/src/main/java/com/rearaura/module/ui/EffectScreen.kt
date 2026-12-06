@@ -98,17 +98,35 @@ fun EffectScreen(modifier: Modifier = Modifier, bottomInset: Dp = 0.dp) {
     )
 
     val barSpecs = buildList {
+        // 轮廓线 / 深渊镜的缩放排在粗细前面；深渊镜可放大到 2×，轮廓线最大贴边。
+        if (isEdge || isDepth) {
+            add(
+                ParamSpec(
+                    "缩放",
+                    bar.scale,
+                    if (isDepth) 0.60f..2.00f else 0.60f..1.00f,
+                    0.01f,
+                    "×",
+                    2,
+                    BarParams.defaultScale(config.shape),
+                ) {
+                    config.updateBar { p -> p.copy(scale = it) }
+                },
+            )
+        }
         add(
             ParamSpec("粗细", bar.thickness * 100f, 0.4f..10f, 0.1f, "%", 1, thicknessDefault * 100f) {
                 config.updateBar { p -> p.copy(thickness = it / 100f) }
             },
         )
         when {
-            isEdge -> add(
-                ParamSpec("圆角", bar.corner * 100f, 0f..30f, 0.5f, "%", 1, BarParams.defaultCorner(config.shape) * 100f) {
-                    config.updateBar { p -> p.copy(corner = it / 100f) }
-                },
-            )
+            isEdge -> {
+                add(
+                    ParamSpec("圆角", bar.corner * 100f, 0f..30f, 0.5f, "%", 1, BarParams.defaultCorner(config.shape) * 100f) {
+                        config.updateBar { p -> p.copy(corner = it / 100f) }
+                    },
+                )
+            }
 
             isDepth -> {
                 add(
@@ -138,11 +156,23 @@ fun EffectScreen(modifier: Modifier = Modifier, bottomInset: Dp = 0.dp) {
                 )
             }
 
-            isRipple -> add(
-                ParamSpec("圈数", bar.rippleCount.toFloat(), 1f..8f, 1f, " 圈", 0, barDefaults.rippleCount.toFloat()) {
-                    config.updateBar { p -> p.copy(rippleCount = it.roundToInt()) }
-                },
-            )
+            isRipple -> {
+                add(
+                    ParamSpec("水平位置", bar.rippleX * 100f, -100f..100f, 0.5f, "%", 0, barDefaults.rippleX * 100f) {
+                        config.updateBar { p -> p.copy(rippleX = it / 100f) }
+                    },
+                )
+                add(
+                    ParamSpec("垂直位置", bar.rippleY * 100f, -100f..100f, 0.5f, "%", 0, barDefaults.rippleY * 100f) {
+                        config.updateBar { p -> p.copy(rippleY = it / 100f) }
+                    },
+                )
+                add(
+                    ParamSpec("圈数", bar.rippleCount.toFloat(), 1f..8f, 1f, " 圈", 0, barDefaults.rippleCount.toFloat()) {
+                        config.updateBar { p -> p.copy(rippleCount = it.roundToInt()) }
+                    },
+                )
+            }
 
             // LINE 与 MATRIX 共用线条几何。
             else -> {
@@ -266,22 +296,14 @@ fun EffectScreen(modifier: Modifier = Modifier, bottomInset: Dp = 0.dp) {
             }
 
             item {
-                SectionHeader(
-                    when {
-                        isLine -> "线条"
-                        isEdge -> "轮廓线"
-                        isRipple -> "波纹扩散"
-                        isMatrix -> "点阵跑马灯"
-                        isDepth -> "深渊镜"
-                        else -> "大小与描边"
-                    },
-                ) {
+                SectionHeader(config.shape.label) {
                     if (isBar) {
                         config.updateBar {
                             defaults.bar.copy(
                                 thickness = thicknessDefault,
                                 motion = BarParams.defaultMotion(config.shape),
                                 corner = BarParams.defaultCorner(config.shape),
+                                scale = BarParams.defaultScale(config.shape),
                             )
                         }
                         config.updateGlow(defaults.glow)

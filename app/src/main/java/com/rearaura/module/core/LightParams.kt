@@ -47,8 +47,13 @@ data class BarParams(
     val rotation: Float = 0f,
     /** 轮廓线圆角（相对背屏短边），0 = 直角。 */
     val corner: Float = 0.14f,
+    /** 轮廓线 / 深渊镜外框缩放：1 = 贴边，0.6 = 缩到 60%，深渊镜最大 2×。 */
+    val scale: Float = 1f,
     /** 波纹扩散同时存在的圈数。 */
     val rippleCount: Int = 3,
+    /** 波纹扩散圆心偏移（相对背屏宽高），0 = 摄像头模组中心。 */
+    val rippleX: Float = 0f,
+    val rippleY: Float = 0f,
     /** 点阵跑马灯的点数。 */
     val dotCount: Int = 9,
     /** 动效速度倍率：波纹扩散速率 / 跑马灯追光速度 / 深渊镜后退速度；0 = 静止画面。 */
@@ -78,6 +83,12 @@ data class BarParams(
         /** 动效默认速度：深渊镜默认 0（静止隧道），波纹 / 点阵仍是 1×。 */
         fun defaultMotion(shape: LightShape): Float = when (shape) {
             LightShape.DEPTH -> 0f
+            else -> 1f
+        }
+
+        /** 缩放默认值：深渊镜默认 1.03×（略大于贴边），轮廓线贴边 1×。 */
+        fun defaultScale(shape: LightShape): Float = when (shape) {
+            LightShape.DEPTH -> 1.03f
             else -> 1f
         }
     }

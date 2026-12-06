@@ -16,8 +16,8 @@ android {
         applicationId = "com.rearaura.module"
         minSdk = 33
         targetSdk = 37
-        versionCode = 9
-        versionName = "0.2.7"
+        versionCode = 15
+        versionName = "0.2.13"
     }
 
     buildTypes {

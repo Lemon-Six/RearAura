@@ -41,6 +41,9 @@ object ConfigCodec {
         jp.put("lineY", p.bar.y.clean())
         jp.put("lineRotation", p.bar.rotation.clean())
         jp.put("lineCorner", p.bar.corner.clean())
+        jp.put("lineScale", p.bar.scale.clean())
+        jp.put("rippleX", p.bar.rippleX.clean())
+        jp.put("rippleY", p.bar.rippleY.clean())
         jp.put("rippleCount", p.bar.rippleCount)
         jp.put("dotCount", p.bar.dotCount)
         jp.put("lineMotion", p.bar.motion.clean())
@@ -127,7 +130,11 @@ object ConfigCodec {
             ).toFloat().normalizeDegrees().coerceIn(0f, 180f),
             corner = p.optDouble("lineCorner", BarParams.defaultCorner(shape).toDouble())
                 .toFloat().coerceIn(0f, 0.5f),
+            scale = p.optDouble("lineScale", BarParams.defaultScale(shape).toDouble()).toFloat()
+                .coerceIn(0.6f, if (shape == LightShape.EDGE) 1f else 2f),
             rippleCount = p.optInt("rippleCount", d.rippleCount).coerceIn(1, 8),
+            rippleX = p.optDouble("rippleX", 0.0).toFloat().coerceIn(-1f, 1f),
+            rippleY = p.optDouble("rippleY", 0.0).toFloat().coerceIn(-1f, 1f),
             dotCount = p.optInt("dotCount", d.dotCount).coerceIn(3, 32),
             motion = p.optDouble("lineMotion", BarParams.defaultMotion(shape).toDouble())
                 .toFloat().coerceIn(0f, 3f),
@@ -213,6 +220,9 @@ object Prefs {
     const val K_LINE_Y = "line_y"
     const val K_LINE_ROT = "line_rotation"
     const val K_LINE_CORNER = "line_corner"
+    const val K_LINE_SCALE = "line_scale"
+    const val K_RIPPLE_X = "ripple_x"
+    const val K_RIPPLE_Y = "ripple_y"
     const val K_LINE_RIPPLE = "line_ripple_count"
     const val K_LINE_DOT = "line_dot_count"
     const val K_LINE_MOTION = "line_motion"
@@ -250,7 +260,11 @@ object Prefs {
                 y = prefs.getFloat(K_LINE_Y, d.y),
                 rotation = prefs.getFloat(K_LINE_ROT, d.rotation).normalizeDegrees().coerceIn(0f, 180f),
                 corner = prefs.getFloat(K_LINE_CORNER, BarParams.defaultCorner(shape)).coerceIn(0f, 0.5f),
+                scale = prefs.getFloat(K_LINE_SCALE, BarParams.defaultScale(shape))
+                .coerceIn(0.6f, if (shape == LightShape.EDGE) 1f else 2f),
                 rippleCount = prefs.getInt(K_LINE_RIPPLE, d.rippleCount).coerceIn(1, 8),
+                rippleX = prefs.getFloat(K_RIPPLE_X, d.rippleX).coerceIn(-1f, 1f),
+                rippleY = prefs.getFloat(K_RIPPLE_Y, d.rippleY).coerceIn(-1f, 1f),
                 dotCount = prefs.getInt(K_LINE_DOT, d.dotCount).coerceIn(3, 32),
                 motion = prefs.getFloat(K_LINE_MOTION, BarParams.defaultMotion(shape)).coerceIn(0f, 3f),
                 depthLayers = prefs.getInt(K_DEPTH_LAYERS, d.depthLayers).coerceIn(6, 24),

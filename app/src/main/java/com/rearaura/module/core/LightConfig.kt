@@ -71,6 +71,9 @@ class LightConfig private constructor(private val prefs: SharedPreferences) {
                 putFloat(Prefs.K_LINE_Y, bar.y)
                 putFloat(Prefs.K_LINE_ROT, bar.rotation)
                 putFloat(Prefs.K_LINE_CORNER, bar.corner)
+                putFloat(Prefs.K_LINE_SCALE, bar.scale)
+                putFloat(Prefs.K_RIPPLE_X, bar.rippleX)
+                putFloat(Prefs.K_RIPPLE_Y, bar.rippleY)
                 putInt(Prefs.K_LINE_RIPPLE, bar.rippleCount)
                 putInt(Prefs.K_LINE_DOT, bar.dotCount)
                 putFloat(Prefs.K_LINE_MOTION, bar.motion)
@@ -106,11 +109,18 @@ class LightConfig private constructor(private val prefs: SharedPreferences) {
         val prevThickness = BarParams.defaultThickness(shape)
         val prevMotion = BarParams.defaultMotion(shape)
         val prevCorner = BarParams.defaultCorner(shape)
+        val prevScale = BarParams.defaultScale(shape)
         shape = v
         save { it.putString(Prefs.K_SHAPE, v.name) }
+        // 缩放上限只有深渊镜是 2×：切回轮廓线时收回 1×，避免外框跑到屏幕外看不见。
+        if (v == LightShape.EDGE && bar.scale > 1f) {
+            updateBar { it.copy(scale = 1f) }
+        }
         // 粗细 / 动效 / 圆角仍是上一个灯形的默认值时，跟着换成新灯形的默认值
         // （点阵粗细 2%，深渊镜粗细 1.5% / 动效 0 / 圆角 10%）；用户手动调过的值保持不动。
-        if (bar.thickness == prevThickness || bar.motion == prevMotion || bar.corner == prevCorner) {
+        if (bar.thickness == prevThickness || bar.motion == prevMotion ||
+            bar.corner == prevCorner || bar.scale == prevScale
+        ) {
             updateBar {
                 it.copy(
                     thickness = if (it.thickness == prevThickness) {
@@ -120,6 +130,7 @@ class LightConfig private constructor(private val prefs: SharedPreferences) {
                     },
                     motion = if (it.motion == prevMotion) BarParams.defaultMotion(v) else it.motion,
                     corner = if (it.corner == prevCorner) BarParams.defaultCorner(v) else it.corner,
+                    scale = if (it.scale == prevScale) BarParams.defaultScale(v) else it.scale,
                 )
             }
         }
@@ -146,6 +157,9 @@ class LightConfig private constructor(private val prefs: SharedPreferences) {
             it.putFloat(Prefs.K_LINE_Y, next.y)
             it.putFloat(Prefs.K_LINE_ROT, next.rotation)
             it.putFloat(Prefs.K_LINE_CORNER, next.corner)
+            it.putFloat(Prefs.K_LINE_SCALE, next.scale)
+            it.putFloat(Prefs.K_RIPPLE_X, next.rippleX)
+            it.putFloat(Prefs.K_RIPPLE_Y, next.rippleY)
             it.putInt(Prefs.K_LINE_RIPPLE, next.rippleCount)
             it.putInt(Prefs.K_LINE_DOT, next.dotCount)
             it.putFloat(Prefs.K_LINE_MOTION, next.motion)
@@ -214,6 +228,9 @@ class LightConfig private constructor(private val prefs: SharedPreferences) {
             .putFloat(Prefs.K_LINE_Y, p.bar.y)
             .putFloat(Prefs.K_LINE_ROT, p.bar.rotation)
             .putFloat(Prefs.K_LINE_CORNER, p.bar.corner)
+            .putFloat(Prefs.K_LINE_SCALE, p.bar.scale)
+            .putFloat(Prefs.K_RIPPLE_X, p.bar.rippleX)
+            .putFloat(Prefs.K_RIPPLE_Y, p.bar.rippleY)
             .putInt(Prefs.K_LINE_RIPPLE, p.bar.rippleCount)
             .putInt(Prefs.K_LINE_DOT, p.bar.dotCount)
             .putFloat(Prefs.K_LINE_MOTION, p.bar.motion)

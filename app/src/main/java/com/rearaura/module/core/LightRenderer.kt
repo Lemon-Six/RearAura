@@ -205,10 +205,20 @@ object LightRenderer {
     ) {
         val thick = (bar.thickness * minDim).coerceAtLeast(2f)
         val inset = thick / 2f + minDim * 0.01f
-        val rect = RectF(inset, inset, width - inset, height - inset)
+        // 以屏幕中心缩放外框：1 = 贴边，0.6 = 缩到 60%；轮廓线不放大到屏幕外。
+        val s = bar.scale.coerceIn(0.6f, 1f)
+        val cx = width / 2f
+        val cy = height / 2f
+        val base = RectF(inset, inset, width - inset, height - inset)
+        val rect = RectF(
+            cx + (base.left - cx) * s,
+            cy + (base.top - cy) * s,
+            cx + (base.right - cx) * s,
+            cy + (base.bottom - cy) * s,
+        )
         if (rect.width() <= 0f || rect.height() <= 0f) return
         // 圆角以短边为基准，最大不超过半高 / 半宽。
-        val corner = (bar.corner * minDim)
+        val corner = (bar.corner * minDim * s)
             .coerceIn(0f, minOf(rect.width(), rect.height()) / 2f)
         val glow = params.glow.coerceIn(0f, 1.6f)
 
@@ -247,8 +257,8 @@ object LightRenderer {
     ) {
         val thick = (bar.thickness * minDim).coerceAtLeast(2f)
         val glow = params.glow.coerceIn(0f, 1.6f)
-        val cx = g.module.centerX()
-        val cy = g.module.centerY()
+        val cx = g.module.centerX() + bar.rippleX * width
+        val cy = g.module.centerY() + bar.rippleY * height
         val start = BackscreenGeometry.ringRect(g, top = true).width() / 2f
         // 圆到能盖住最远的背屏角。
         val maxR = maxOf(
@@ -373,10 +383,21 @@ object LightRenderer {
     ) {
         val thick = (bar.thickness * minDim).coerceAtLeast(2f)
         val inset = thick / 2f + minDim * 0.01f
-        val outer = RectF(inset, inset, width - inset, height - inset)
+        // 整体缩放：外框、圈距、线宽一起按 s 放大缩小。
+        val s = bar.scale.coerceIn(0.6f, 2f)
+        val ccx = width / 2f
+        val ccy = height / 2f
+        val base = RectF(inset, inset, width - inset, height - inset)
+        val outer = RectF(
+            ccx + (base.left - ccx) * s,
+            ccy + (base.top - ccy) * s,
+            ccx + (base.right - ccx) * s,
+            ccy + (base.bottom - ccy) * s,
+        )
         if (outer.width() <= 0f || outer.height() <= 0f) return
 
-        val corner = (bar.corner * minDim).coerceIn(0f, minOf(outer.width(), outer.height()) / 2f)
+        val corner = (bar.corner * minDim * s)
+            .coerceIn(0f, minOf(outer.width(), outer.height()) / 2f)
         val vx = bar.depthX.coerceIn(0f, 1f) * width
         val vy = bar.depthY.coerceIn(0f, 1f) * height
         val layers = bar.depthLayers.coerceIn(6, 24)
@@ -396,28 +417,47 @@ object LightRenderer {
         }
         val glowPaint = Paint(stroke)
 
-        for (i in 0 until layers) {
-            val u = (i.toFloat() / layers + phase) % 1f
-            val s = Math.pow(step.toDouble(), (u * layers).toDouble()).toFloat()
+        // 放大到 1× 以上时按比例补层：外框出屏后隧道仍要能看见，
+        // 内圈留在短边约 60% 的位置，缩放越大中间的洞越大。
+        val baseHalf = minOf(width, height) / 2f - inset
+        val innerTarget = minOf(width, height) * 0.30f
+        val need = Math.ceil(
+            Math.log((innerTarget / (baseHalf * s)).toDouble()) / Math.log(step.toDouble()),
+        ).toInt() + 1
+        val count = maxOf(layers, need).coerceIn(6, 64)
+        // 外框超出屏幕时，从第一圈进入屏幕的位置开始计算"可见深度"。
+        val uVis = if (s > 1f) {
+            (Math.log((minOf(width, height) / 2f / (baseHalf * s)).toDouble()) /
+                Math.log(step.toDouble()) / count).toFloat().coerceIn(0f, 0.85f)
+        } else {
+            0f
+        }
+
+        for (i in 0 until count) {
+            val u = (i.toFloat() / count + phase) % 1f
+            if (u < uVis) continue
+            // outer 已按 s 缩放，层进只走 step 的幂，避免放大被叠两次。
+            val sc = Math.pow(step.toDouble(), (u * count).toDouble()).toFloat()
+            val v = ((u - uVis) / (1f - uVis)).coerceIn(0f, 1f)
             // 外沿 6% 的深度里淡入。
             val fadeIn = (u / 0.06f).coerceIn(0f, 1f)
-            val a = alpha * (1f - u) * (1f - u) * fadeIn
+            val a = alpha * (1f - v) * (1f - v) * fadeIn
             if (a <= 0.015f) continue
 
             val rect = RectF(
-                vx + (outer.left - vx) * s,
-                vy + (outer.top - vy) * s,
-                vx + (outer.right - vx) * s,
-                vy + (outer.bottom - vy) * s,
+                vx + (outer.left - vx) * sc,
+                vy + (outer.top - vy) * sc,
+                vx + (outer.right - vx) * sc,
+                vy + (outer.bottom - vy) * sc,
             )
-            val c = corner * s
+            val c = corner * sc
             // 越往里越细，模拟透视。
-            val w = (thick * (0.45f + 0.55f * s)).coerceAtLeast(1.2f)
+            val w = (thick * (0.45f + 0.55f * sc)).coerceAtLeast(1.2f)
 
             if (glow > 0.01f) {
                 // 辉光只在靠外的几层明显，否则十几次叠加会把整块屏幕糊成一片色雾。
                 glowPaint.strokeWidth = w * 1.9f
-                glowPaint.color = withAlpha(haze, a * 0.10f * glow * (1f - u))
+                glowPaint.color = withAlpha(haze, a * 0.10f * glow * (1f - v))
                 canvas.drawPath(roundRectPath(rect, c), glowPaint)
             }
             stroke.strokeWidth = w
