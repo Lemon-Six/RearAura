@@ -21,13 +21,10 @@
 | :---: | :---: | :---: |
 | ![首页](docs/screenshots/home.png) | ![灯效](docs/screenshots/effect.png) | ![设置](docs/screenshots/settings.png) |
 
-背屏带壳截屏效果（显示为测试灯效，背景是设备当前壁纸，外壳为系统自带「聚焦」模板）：
-
-![背屏灯效](docs/screenshots/rear-shell.jpg)
-
-背屏呼吸灯动画（背屏实机录制，同款「聚焦」带壳）：
-
-![呼吸灯动画](docs/screenshots/rear-preview.gif)
+<p align="center">
+  <img src="docs/screenshots/rear-shell.jpg" width="420" alt="背屏带壳截屏">
+  <img src="docs/screenshots/rear-preview.gif" width="420" alt="背屏呼吸灯动画">
+</p>
 
 ## 技术链路
 
