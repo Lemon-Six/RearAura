@@ -16,13 +16,20 @@ android {
         applicationId = "com.rearaura.module"
         minSdk = 33
         targetSdk = 37
-        versionCode = 21
-        versionName = "0.2.19"
+        versionCode = 22
+        versionName = "0.2.20"
+
+        // 只面向小米 17 系列（arm64），不带其他 ABI 的 DexKit 原生库。
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
