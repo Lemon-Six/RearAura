@@ -26,6 +26,10 @@
   <img src="docs/screenshots/rear-preview.gif" width="45%" alt="背屏呼吸灯动画">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/rear-preview-depth.gif" width="45%" alt="深渊镜带壳动画">
+</p>
+
 ## 技术链路
 
 ```
