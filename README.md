@@ -19,7 +19,7 @@
 
 | 首页 | 灯效 | 设置 |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/home.png" width="260" alt="首页"> | <img src="docs/screenshots/effect.png" width="260" alt="灯效"> | <img src="docs/screenshots/settings.png" width="260" alt="设置"> |
+| ![首页](docs/screenshots/home.png) | ![灯效](docs/screenshots/effect.png) | ![设置](docs/screenshots/settings.png) |
 
 <p align="center">
   <img src="docs/screenshots/rear-shell.jpg" width="420" alt="背屏带壳截屏">
