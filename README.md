@@ -9,8 +9,8 @@
 - 节奏：呼吸 / 闪烁 / 常亮；速度、持续时长可调
 - 大小、粗细、水平/垂直位置、辉光强度均可调
 - 应用白名单：为空 = 所有应用触发
-- 界面：Miuix，三主题（跟随系统 / 浅色 / 深色）+ Monet 动态取色与强调色
-- 首页：MiBackscreen 式激活状态卡（环形 glyph + 作用域圆点），一眼看出缺哪条通道
+- 界面：三主题（跟随系统 / 浅色 / 深色）+ Monet 动态取色与强调色
+- 首页：渐变激活状态卡（状态圆标 + 「全部就绪」标识），一眼看出缺哪条通道
 - 灯效：预览置顶、测试键紧贴预览下沿；每个参数可单项复位，点数值可弹窗精确输入
 - 底栏：普通 / 悬浮两种样式可切换
 - 底部导航：首页 / 灯效 / 设置
@@ -87,19 +87,12 @@ LightRenderer：与 App 内预览完全相同的绘制代码
 
 ## 后续计划
 
-- **Shizuku 后端**：没有 LSPosed 时，用 Shizuku 接管背屏（在 display 1 启动 Activity + shell 侧唤醒/常亮），设置页已预留入口。
+- **Shizuku 后端**：没有 LSPosed 时，用 Shizuku 接管背屏（在 display 1 启动 Activity + shell 侧唤醒/常亮），入口暂时隐藏。
 - 主屏/背屏同亮策略研究。
 - 更多灯形与多色自定义。
-
-## 致谢
-
-- UI 结构与交互参考：[MiBackscreen](https://github.com/chuan2033/MiBackscreen)（GPL-3.0）：首页状态卡、悬浮底栏、主题页组织方式。
-- 产品与界面参考：[ReMRSS](https://github.com/lhly/ReMRSS)（GPL-3.0）。
-- [Miuix](https://github.com/compose-miuix-ui/miuix)（Apache-2.0）：Compose UI、preference、主题与图标。
-- [Modern Xposed / libxposed](https://github.com/libxposed)（Apache-2.0）。
-
-本项目为独立第三方工具，与小米官方无关。
 
 ## 许可证
 
 本项目以 **GPL-3.0** 发布，见 [LICENSE](LICENSE)。第三方组件、参考项目与各自许可证见 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。
+
+本项目为独立第三方工具，与小米官方无关。
