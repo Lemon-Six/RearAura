@@ -1,0 +1,17 @@
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+.kotlin/
+*.iml
+.DS_Store
+captures/
+
+# 开发过程产物与本地数据库
+diag/
+design-demos/
+demo/
+lspd.db
+*.log
+HANDOFF.md

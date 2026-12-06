@@ -1,0 +1,9 @@
+# libxposed 模块配置（Java Properties 格式，不能有 BOM）
+minApiVersion=102
+targetApiVersion=102
+
+# 用户可在 LSPosed 管理器中自由勾选作用域。
+staticScope=false
+
+# Hook 抛异常时吞掉并记录，避免影响背屏系统应用。
+exceptionMode=protective
